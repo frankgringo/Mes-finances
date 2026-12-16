@@ -1,0 +1,109 @@
+[README.md](https://github.com/user-attachments/files/36449453/README.md)
+# Mes Finances 2.0
+
+Application de finances personnelles en **FCFA**, pensée pour le Cameroun : comptes bancaires, espèces,
+**Orange Money** et **MTN MoMo** (frais calculés automatiquement), tontines, dettes, budgets, objectifs
+d'épargne, bilan mensuel et score de santé financière. Elle fonctionne **hors connexion** (PWA) et garde
+toutes les données **sur l'appareil** (IndexedDB) : rien n'est envoyé sur internet.
+
+| Document | Contenu |
+|---|---|
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Audit de l'ancienne version, architecture cible, modèle de données, écrans, plan de migration |
+| [docs/TESTS.md](docs/TESTS.md) | Jeu de démonstration et cas de test (zéro, négatif, dates futures, gros volumes) |
+| [docs/GUIDE.md](docs/GUIDE.md) | Guide utilisateur court (aussi disponible dans l'appli : Plus → Guide) |
+
+---
+
+## 1. Utiliser l'application tout de suite (sans rien installer)
+
+Le fichier **`mes-finances.html`** (dossier `dist-single/`) contient toute l'application dans un seul fichier.
+Ouvrez-le avec Chrome ou Edge sur ordinateur : l'appli fonctionne immédiatement.
+
+> Limite de ce mode « fichier » : pas d'installation sur l'écran d'accueil ni de notifications.
+> Pour le téléphone, utilisez GitHub Pages (section 3) : c'est gratuit.
+
+## 2. Lancer le projet sur votre ordinateur (développeur)
+
+Prérequis : [Node.js](https://nodejs.org) 20 ou plus récent (version « LTS »).
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+Ouvrez l'adresse affichée (http://localhost:5173). Autres commandes :
+
+| Commande | Rôle |
+|---|---|
+| `npm test` | Lance les 35 tests automatiques (calculs, migration, performances 10 000+ opérations) |
+| `npm run build` | Vérifie les types puis produit la version en ligne dans `dist/` |
+| `npm run build:single` | Produit la version « un seul fichier » dans `dist-single/` |
+| `npm run preview` | Sert `dist/` localement pour tester la PWA |
+
+## 3. Mettre l'appli en ligne avec GitHub Pages (gratuit)
+
+### 3.1 Créer votre compte GitHub
+1. Allez sur **https://github.com/signup**.
+2. Saisissez votre e-mail, un mot de passe solide et un nom d'utilisateur (ex. `loic-finances`).
+   Ce nom apparaîtra dans l'adresse de l'appli : `https://<nom>.github.io/mes-finances/`.
+3. Validez le petit puzzle, puis entrez le code reçu par e-mail.
+4. Choisissez le plan **Free**. Activez ensuite la double authentification
+   (photo de profil → *Settings* → *Password and authentication*) : recommandé.
+
+### 3.2 Créer le dépôt et envoyer le code
+**Le plus simple, sans ligne de commande :**
+1. En haut à droite : **+** → **New repository**. Nom : `mes-finances`. Cochez **Public**
+   (GitHub Pages gratuit l'exige ; le code ne contient aucune donnée personnelle). Cliquez **Create repository**.
+2. Sur la page du dépôt vide : lien **uploading an existing file**. Faites glisser **le contenu** du dossier
+   du projet (fichiers et dossiers `src`, `public`, `tests`, `docs`, `.github`, `index.html`, `package.json`,
+   `package-lock.json`, `tsconfig.json`, `vite.config.ts`, `.gitignore`, `README.md`).
+   **N'envoyez jamais** `node_modules`, `dist`, `data` ni vos sauvegardes `*.mesfin.json`.
+   *Astuce : le glisser-déposer du navigateur ignore les dossiers commençant par un point ;
+   créez alors le fichier via **Add file → Create new file**, nommez-le `.github/workflows/deploy.yml`
+   et collez-y le contenu du fichier du projet.*
+3. Cliquez **Commit changes**.
+
+**Avec Git (si vous l'avez installé) :**
+```bash
+git init && git add . && git commit -m "Mes Finances 2.0"
+```
+```bash
+git branch -M main && git remote add origin https://github.com/<nom>/mes-finances.git && git push -u origin main
+```
+
+### 3.3 Activer GitHub Pages
+1. Dans le dépôt : **Settings** → **Pages**.
+2. *Build and deployment* → **Source : GitHub Actions**.
+3. Onglet **Actions** : le déploiement « Déployer sur GitHub Pages » se lance (tests + build, ~2 min).
+   Relancez-le au besoin avec **Run workflow**.
+4. L'appli est disponible sur **`https://<nom>.github.io/mes-finances/`**.
+
+### 3.4 L'installer sur votre téléphone
+- **Android (Chrome)** : ouvrez l'adresse → menu ⋮ → **Installer l'application** / *Ajouter à l'écran d'accueil*.
+- **iPhone (Safari)** : bouton Partager → **Sur l'écran d'accueil**.
+
+Une fois installée, elle s'ouvre comme une vraie appli et fonctionne sans internet.
+Chaque mise à jour du code poussée sur GitHub est proposée au prochain lancement (« Nouvelle version disponible »).
+
+## 4. Reprendre vos données de l'ancienne version
+- **Même navigateur que l'ancienne appli** : rien à faire. Au premier lancement, la nouvelle version détecte
+  les anciennes données, en fait une copie de sauvegarde, les convertit et affiche le résultat
+  (« Soldes vérifiés ✓ »).
+- **Autre appareil** : au premier écran, choisissez **Reprendre mes données** et sélectionnez votre fichier
+  `seed.js` (ou un export JSON de l'ancienne appli). Possible aussi plus tard : *Plus → Import / export*.
+
+Les 248 lignes issues du fichier Excel deviennent un **historique mensuel consultable** (Analyse → Historique)
+qui **ne modifie aucun solde**. Vos soldes partent de vos soldes réels du jour : faites le
+*Contrôle des soldes* proposé sur l'accueil.
+
+## 5. Confidentialité et sécurité
+- Données stockées uniquement dans le navigateur de l'appareil. Effacer les données du site = tout perdre :
+  **faites des sauvegardes** (*Plus → Sauvegarde*), idéalement chiffrées et envoyées sur **Google Drive**
+  via le bouton Partager.
+- Le dossier `data/` (fichier d'origine avec salaires et noms) est exclu de Git par `.gitignore` :
+  ne le publiez jamais.
+- Code PIN (et empreinte si l'appareil le permet), verrouillage automatique, masquage des montants,
+  justificatifs photo chiffrés. Voir les limites dans [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#limites-connues).
